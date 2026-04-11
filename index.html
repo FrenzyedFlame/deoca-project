@@ -73,6 +73,20 @@
 
         </div>
 
+        <!-- NÚT MỞ LIST -->
+        <button class="project-list-btn" id="btnProjectList" onclick="toggleProjectList()">
+            ☰ Danh sách dự án
+        </button>
+
+        <!-- PANEL LIST -->
+        <div class="project-list-panel" id="projectListPanel">
+            <div class="project-list-header">
+                <span>Danh sách dự án</span>
+                <button onclick="toggleProjectList()">✕</button>
+            </div>
+            <div class="project-list-body" id="projectListBody"></div>
+        </div>
+
         <!-- Zoom -->
         <div class="zoom-controls">
             <button class="zoom-btn" id="btnZoomIn"  title="Phóng to">+</button>
@@ -106,6 +120,7 @@
     </div>
 
 </div>
+
 
 <div class="tooltip" id="tooltip">
     <div id="tooltip-img-wrapper"></div>
