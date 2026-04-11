@@ -235,6 +235,16 @@ header {
     transform: translate(-50%, -50%);
 }
 
+.marker.selected {
+    z-index: 9999 !important;
+}
+
+.marker.selected .marker-pin {
+    transform: rotate(-45deg) scale(2);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.6), 0 0 20px currentColor;
+    border-color: rgba(255,255,255,0.9);
+}
+
 .marker.completed .marker-pin { background: var(--completed); color: var(--completed); }
 .marker.ongoing   .marker-pin { background: var(--ongoing);   color: var(--ongoing);   }
 .marker.proposed  .marker-pin { background: var(--proposed);  color: var(--proposed);  }
@@ -250,6 +260,7 @@ header {
     transform: rotate(45deg);
     pointer-events: none;
 }
+
 
 .tooltip {
     position: fixed;
@@ -1040,4 +1051,146 @@ header {
     font-size: 13px;
     font-family: 'Be Vietnam Pro', sans-serif;
     z-index: 10000;
+}
+
+
+/* PROJECT LIST BUTTON */
+.project-list-btn {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 100;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 14px;
+    cursor: pointer;
+    backdrop-filter: blur(3px);
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.project-list-btn:hover {
+    background: rgba(26,127,255,0.2);
+    border-color: rgba(26,127,255,0.4);
+    color: #fff;
+}
+
+/* ===== PROJECT LIST PANEL ===== */
+.project-list-panel {
+    position: absolute;
+    top: 54px;
+    left: 16px;
+    z-index: 200;
+    width: 280px;
+    max-height: 70vh;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    transition: all 0.25s;
+}
+
+.project-list-panel.open {
+    display: flex;
+}
+
+.project-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+}
+
+.project-list-header button {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0;
+    line-height: 1;
+    transition: color 0.2s;
+}
+
+.project-list-header button:hover {
+    color: #e74c3c;
+}
+
+.project-list-body {
+    overflow-y: auto;
+    flex: 1;
+    padding: 8px 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.1) transparent;
+}
+
+.project-list-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-left: 3px solid transparent;
+}
+
+.project-list-item:hover {
+    background: rgba(255,255,255,0.05);
+    border-left-color: var(--accent);
+}
+
+.project-list-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.project-list-dot.completed { background: var(--completed); }
+.project-list-dot.ongoing   { background: var(--ongoing);   }
+.project-list-dot.proposed  { background: var(--proposed);  }
+
+.project-list-name {
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 500;
+    line-height: 1.4;
+    flex: 1;
+}
+
+.project-list-type {
+    font-size: 10px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+
+/* ===== MARKER SELECTED HIGHLIGHT ===== */
+.marker.selected .marker-pin {
+    border-color: #ffffff;
+    border-width: 3px;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.6),
+    0 0 20px rgba(255,255,255,0.8),
+    0 0 40px currentColor;
+}
+
+.marker.selected .marker-pin::after {
+    background: #ffffff;
+    width: 7px;
+    height: 7px;
 }
