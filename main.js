@@ -894,6 +894,7 @@ function showDetail(proj) {
 function closeDetail() {
     document.getElementById('detailPanel').classList.remove('open');
     currentProjId = null;
+    document.querySelectorAll('.marker').forEach(m => m.classList.remove('selected'));
 }
 
 document.getElementById('mapArea').addEventListener('click', (e) => {
@@ -1004,7 +1005,7 @@ document.addEventListener('click', function(e) {
 
     // Giới hạn zoom
     const ZOOM_MIN  = 0.5;
-    const ZOOM_MAX  = 4;
+    const ZOOM_MAX  = 15;
     const ZOOM_STEP = 0.10;
 
     let scale  = 1;
@@ -1171,9 +1172,101 @@ document.addEventListener('click', function(e) {
         }
     });
 
-    // Khởi tạo
+    window.mapZoom = {
+        zoomAt,
+        applyTransform,
+        getState: () => ({ scale, originX, originY }),
+        setState: (ox, oy) => { originX = ox; originY = oy; }
+    };
+
     applyTransform();
 })();
+
+// PROJECT LIST
+function toggleProjectList() {
+    const panel = document.getElementById('projectListPanel');
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open')) renderProjectList();
+}
+
+function renderProjectList() {
+    const body = document.getElementById('projectListBody');
+    const typeIcon = { tunnel:'', highway:'', railway:'', airport:'', bridge:'', road:'' };
+
+    body.innerHTML = DB.projects.map(proj => `
+        <div class="project-list-item" onclick="onListItemClick('${proj.id}')">
+            <div class="project-list-dot ${proj.status}"></div>
+            <span class="project-list-name">${proj.name}</span>
+            <span class="project-list-type">${typeIcon[proj.type] || ''}</span>
+        </div>
+    `).join('');
+}
+
+function onListItemClick(id) {
+    const proj = DB.projects.find(p => p.id === id);
+    if (!proj) return;
+
+    // Hiện detail panel
+    showDetail(proj);
+
+    // Đóng list panel
+    document.getElementById('projectListPanel').classList.remove('open');
+
+    // Bỏ selected cũ
+    document.querySelectorAll('.marker').forEach(m => m.classList.remove('selected'));
+
+    // Phóng to marker được chọn
+    const marker = document.querySelector(`.marker[data-id="${id}"]`);
+    if (marker) marker.classList.add('selected');
+
+    // Zoom vào vị trí marker trên bản đồ
+    zoomToMarker(proj);
+}
+
+function zoomToMarker(proj) {
+    const container = document.getElementById('map-container');
+    const mapArea   = document.getElementById('mapArea');
+
+    const mapRect  = mapArea.getBoundingClientRect();
+    const contRect = container.getBoundingClientRect();
+
+    // Tính tọa độ pixel của marker trong map-container gốc (480x480)
+    const markerXpx = (proj.x / 100) * 480;
+    const markerYpx = (proj.y / 100) * 480;
+
+    // Tâm của mapArea
+    const centerX = mapRect.left + mapRect.width  / 2;
+    const centerY = mapRect.top  + mapRect.height / 2;
+
+    // Zoom target
+    const TARGET_SCALE = 25;
+
+    // Tọa độ pixel của marker trong viewport hiện tại
+    const markerClientX = contRect.left + markerXpx * (contRect.width  / 480);
+    const markerClientY = contRect.top  + markerYpx * (contRect.height / 480);
+
+    // Zoom vào marker
+    window.mapZoom.zoomAt(markerClientX, markerClientY, TARGET_SCALE - window.mapZoom.getState().scale);
+
+    // Sau khi zoom, pan để marker ra giữa màn hình (trừ đi độ rộng panel)
+    setTimeout(() => {
+        const panelWidth = document.getElementById('detailPanel').classList.contains('open') ? 420 : 0;
+        const state = window.mapZoom.getState();
+        const newContRect = container.getBoundingClientRect();
+
+        const newMarkerX = newContRect.left + markerXpx * (newContRect.width  / 480);
+        const newMarkerY = newContRect.top  + markerYpx * (newContRect.height / 480);
+
+        const targetCX = mapRect.left + (mapRect.width - panelWidth) / 2;
+        const targetCY = mapRect.top  + mapRect.height / 2;
+
+        window.mapZoom.setState(
+            state.originX + (targetCX - newMarkerX),
+            state.originY + (targetCY - newMarkerY)
+        );
+        window.mapZoom.applyTransform();
+    }, 50);
+}
 
 renderMarkers();
 
